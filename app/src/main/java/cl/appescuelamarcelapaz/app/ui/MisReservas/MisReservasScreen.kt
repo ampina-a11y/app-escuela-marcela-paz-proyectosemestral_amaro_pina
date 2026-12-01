@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.appescuelamarcelapaz.app.domain.model.EstadoReserva
 
 @Composable
 fun MisReservasScreen(viewModel: MisReservasViewModel = viewModel()) {
@@ -27,13 +28,28 @@ fun MisReservasScreen(viewModel: MisReservasViewModel = viewModel()) {
         Text("Mis Reservas", style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(16.dp))
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(reservas) { reserva ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(reserva.espacio, style = MaterialTheme.typography.titleMedium)
-                        Text("Fecha: ${reserva.fecha}")
-                        Text("Estado: ${reserva.estado}", color = MaterialTheme.colorScheme.primary)
+        if (reservas.isEmpty()) {
+            Text("No tienes reservas aún", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(reservas) { reserva ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(reserva.espacioNombre, style = MaterialTheme.typography.titleMedium)
+                            Text("Actividad: ${reserva.actividad}")
+                            Text("Fecha: ${reserva.fecha} | ${reserva.horaInicio} - ${reserva.horaFin}")
+                            Text(
+                                text = "Estado: ${reserva.estado}",
+                                color = when (reserva.estado) {
+                                    EstadoReserva.ACEPTADA -> MaterialTheme.colorScheme.primary
+                                    EstadoReserva.RECHAZADA -> MaterialTheme.colorScheme.error
+                                    else -> MaterialTheme.colorScheme.secondary
+                                }
+                            )
+                            reserva.archivoNombre?.let {
+                                Text("📎 Archivo: $it", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                     }
                 }
             }

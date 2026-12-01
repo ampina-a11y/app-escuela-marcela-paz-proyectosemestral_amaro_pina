@@ -1,35 +1,28 @@
-package cl.appescuelamarcelapaz.app.ui.inspectoria
+package cl.appescuelamarcelapaz.app.ui.Inspectoria
 
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import cl.appescuelamarcelapaz.app.data.repository.ReservaRepository
+import cl.appescuelamarcelapaz.app.domain.model.EstadoReserva
+import cl.appescuelamarcelapaz.app.domain.model.Reserva
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-
-data class SolicitudMock(
-    val id: Int,
-    val solicitante: String,
-    val espacio: String,
-    val fecha: String,
-    val hora: String,
-    val actividad: String,
-    var estado: String // "Pendiente", "Aceptada", "Rechazada"
-)
 
 class SolicitudesPendientesViewModel : ViewModel() {
-    private val _solicitudes = MutableStateFlow(
-        listOf(
-            SolicitudMock(1, "Prof. Juan Pérez", "Laboratorio de Computación", "2024-06-20", "10:00 - 11:30", "Clase de Programación", "Pendiente"),
-            SolicitudMock(2, "UTP María Silva", "Biblioteca", "2024-06-21", "14:00 - 15:00", "Reunión de Apoderados", "Pendiente")
-        )
-    )
-    val solicitudes: StateFlow<List<SolicitudMock>> = _solicitudes.asStateFlow()
+    // Lee directamente del repositorio compartido
+    val solicitudes: StateFlow<List<Reserva>> = ReservaRepository.reservas
 
-    fun actualizarEstado(id: Int, nuevoEstado: String) {
-        _solicitudes.update { lista ->
-            lista.map { solicitud ->
-                if (solicitud.id == id) solicitud.copy(estado = nuevoEstado) else solicitud
-            }
-        }
+    fun actualizarEstado(
+        id: Int,
+        nuevoEstado: EstadoReserva,
+        justificacion: String? = null,
+        archivoUri: String? = null,
+        archivoNombre: String? = null
+    ) {
+        ReservaRepository.actualizarEstado(
+            id = id,
+            nuevoEstado = nuevoEstado,
+            justificacionRechazo = justificacion,
+            archivoUri = archivoUri,
+            archivoNombre = archivoNombre
+        )
     }
 }

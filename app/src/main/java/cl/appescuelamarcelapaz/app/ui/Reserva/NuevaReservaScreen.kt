@@ -1,6 +1,10 @@
 package cl.appescuelamarcelapaz.app.ui.Reserva
 
 import android.app.DatePickerDialog
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Schedule
@@ -27,8 +32,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +52,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.appescuelamarcelapaz.app.data.local.NotificationHelper
 import java.util.Calendar
 
+// Helper para obtener el nombre del archivo desde la Uri
+fun getFileName(context: android.content.Context, uri: Uri): String? {
+    var name: String? = null
+    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        if (nameIndex >= 0 && cursor.moveToFirst()) {
+            name = cursor.getString(nameIndex)
+        }
+    }
+    return name
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NuevaReservaScreen(
@@ -58,6 +77,16 @@ fun NuevaReservaScreen(
 
     var mostrarDatePicker by remember { mutableStateOf(false) }
     val calendario = Calendar.getInstance()
+
+    // Launcher para seleccionar archivo (SAF - no requiere permisos)
+    val archivoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val nombre = getFileName(context, uri) ?: "archivo_seleccionado"
+            viewModel.onArchivoSeleccionado(uri.toString(), nombre)
+        }
+    }
 
     if (mostrarDatePicker) {
         DatePickerDialog(
@@ -106,7 +135,6 @@ fun NuevaReservaScreen(
             label = { Text("Actividad a realizar") },
             isError = uiState.actividadError != null,
             supportingText = {
-                // Animación para el error
                 AnimatedVisibility(
                     visible = uiState.actividadError != null,
                     enter = fadeIn() + slideInVertically(),
@@ -209,6 +237,48 @@ fun NuevaReservaScreen(
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
             }
         }
+
+        // ===== NUEVO: SELECTOR DE ARCHIVO =====
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedButton(
+            onClick = { archivoLauncher.launch("*/*") }, // Cambia a "application/pdf" o "image/*" si quieres limitar
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Default.AttachFile, contentDescription = null)
+            Spacer(Modifier.size(8.dp))
+            Text(
+                if (uiState.archivoNombre == null) "Adjuntar documento (opcional)"
+                else "Cambiar documento"
+            )
+        }
+
+        // Mostrar nombre del archivo seleccionado con animación
+        AnimatedVisibility(
+            visible = uiState.archivoNombre != null,
+            enter = fadeIn() + slideInVertically(),
+            exit = fadeOut() + slideOutVertically()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "📎 ${uiState.archivoNombre}",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(
+                    onClick = { viewModel.onArchivoSeleccionado(null, null) }
+                ) {
+                    Text("Quitar")
+                }
+            }
+        }
+        // ===== FIN SELECTOR DE ARCHIVO =====
 
         Spacer(Modifier.height(24.dp))
 

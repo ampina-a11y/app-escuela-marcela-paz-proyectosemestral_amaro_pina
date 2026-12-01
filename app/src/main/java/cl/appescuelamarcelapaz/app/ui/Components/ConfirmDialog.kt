@@ -1,4 +1,4 @@
-package cl.appescuelamarcelapaz.app.ui.components
+package cl.appescuelamarcelapaz.app.ui.Components
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
