@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-// ... (El data class NuevaReservaUiState se mantiene igual) ...
 data class NuevaReservaUiState(
     val actividad: String = "",
     val cursoGrupo: String = "",
@@ -21,19 +20,23 @@ data class NuevaReservaUiState(
     val horaInicio: String = "",
     val horaFin: String = "",
     val observaciones: String = "",
+
     val actividadError: String? = null,
     val cursoError: String? = null,
     val cantidadError: String? = null,
     val fechaError: String? = null,
     val horaError: String? = null,
+
     val isLoading: Boolean = false,
     val reservaExitosa: Boolean = false,
+
     val archivoUri: String? = null,
     val archivoNombre: String? = null
 )
 
 class NuevaReservaViewModel : ViewModel() {
-    private val repository = ReservaRepository() // Instancia del repositorio HTTP
+    // Instanciamos el repositorio con Retrofit
+    private val repository = ReservaRepository()
 
     private val _uiState = MutableStateFlow(NuevaReservaUiState())
     val uiState: StateFlow<NuevaReservaUiState> = _uiState.asStateFlow()
@@ -45,6 +48,7 @@ class NuevaReservaViewModel : ViewModel() {
     fun onHoraInicioChange(v: String) = _uiState.update { it.copy(horaInicio = v, horaError = null) }
     fun onHoraFinChange(v: String) = _uiState.update { it.copy(horaFin = v, horaError = null) }
     fun onObservacionesChange(v: String) = _uiState.update { it.copy(observaciones = v) }
+
     fun onArchivoSeleccionado(uri: String?, nombre: String?) {
         _uiState.update { it.copy(archivoUri = uri, archivoNombre = nombre) }
     }
@@ -68,7 +72,7 @@ class NuevaReservaViewModel : ViewModel() {
         val horaError = when {
             state.horaInicio.isBlank() || state.horaFin.isBlank() -> "Debe ingresar hora de inicio y fin"
             state.horaInicio >= state.horaFin -> "La hora de fin debe ser mayor a la de inicio"
-            else -> null // Aquí podrías llamar a la API para validar choques
+            else -> null
         }
 
         if (actividadError != null || cursoError != null || cantidadError != null || fechaError != null || horaError != null) {
@@ -87,9 +91,10 @@ class NuevaReservaViewModel : ViewModel() {
         _uiState.update { it.copy(isLoading = true) }
 
         viewModelScope.launch {
+            // Creamos el objeto para enviar al servidor
             val nuevaReserva = ReservaApi(
-                espacioNombre = "Espacio seleccionado",
-                solicitanteId = "solicitante@escuela.cl",
+                espacioNombre = "Espacio seleccionado", // Mock
+                solicitanteId = "solicitante@escuela.cl", // Mock (luego podemos usar el email real)
                 rolSolicitante = "SOLICITANTE",
                 actividad = state.actividad,
                 cursoGrupo = state.cursoGrupo,
@@ -103,6 +108,7 @@ class NuevaReservaViewModel : ViewModel() {
                 archivoNombre = state.archivoNombre
             )
 
+            // Llamamos a Retrofit
             val exito = repository.crearReserva(nuevaReserva)
 
             _uiState.update { it.copy(isLoading = false, reservaExitosa = exito) }

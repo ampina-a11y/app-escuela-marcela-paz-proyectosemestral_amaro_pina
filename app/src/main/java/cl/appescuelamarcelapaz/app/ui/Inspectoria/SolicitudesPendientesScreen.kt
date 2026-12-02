@@ -1,4 +1,4 @@
-package cl.appescuelamarcelapaz.app.ui.Inspectoria
+package cl.appescuelamarcelapaz.app.ui.inspectoria
 
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -44,9 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.appescuelamarcelapaz.app.domain.model.EstadoReserva
-import cl.appescuelamarcelapaz.app.domain.model.Reserva
-import cl.appescuelamarcelapaz.app.ui.components.ConfirmDialog
+import cl.appescuelamarcelapaz.app.data.network.ReservaApi
+import cl.appescuelamarcelapaz.app.ui.Components.ConfirmDialog
 
 fun getFileNameInspectoria(context: android.content.Context, uri: Uri): String? {
     var name: String? = null
@@ -66,7 +65,7 @@ fun SolicitudesPendientesScreen(viewModel: SolicitudesPendientesViewModel = view
 
     var mostrarDialogoAprobar by remember { mutableStateOf(false) }
     var mostrarDialogoRechazar by remember { mutableStateOf(false) }
-    var solicitudSeleccionada by remember { mutableStateOf<Reserva?>(null) }
+    var solicitudSeleccionada by remember { mutableStateOf<ReservaApi?>(null) }
 
     var justificacion by remember { mutableStateOf("") }
     var errorJustificacion by remember { mutableStateOf(false) }
@@ -103,14 +102,14 @@ fun SolicitudesPendientesScreen(viewModel: SolicitudesPendientesViewModel = view
                             Text(
                                 text = "Estado: ${solicitud.estado}",
                                 color = when (solicitud.estado) {
-                                    EstadoReserva.ACEPTADA -> MaterialTheme.colorScheme.primary
-                                    EstadoReserva.RECHAZADA -> MaterialTheme.colorScheme.error
+                                    "ACEPTADA" -> MaterialTheme.colorScheme.primary
+                                    "RECHAZADA" -> MaterialTheme.colorScheme.error
                                     else -> MaterialTheme.colorScheme.secondary
                                 },
                                 fontWeight = FontWeight.Bold
                             )
 
-                            if (solicitud.estado == EstadoReserva.RECHAZADA) {
+                            if (solicitud.estado == "RECHAZADA") {
                                 solicitud.justificacionRechazo?.let {
                                     Text(
                                         text = "Justificación: $it",
@@ -124,7 +123,7 @@ fun SolicitudesPendientesScreen(viewModel: SolicitudesPendientesViewModel = view
                                 }
                             }
 
-                            if (solicitud.estado == EstadoReserva.PENDIENTE) {
+                            if (solicitud.estado == "PENDIENTE") {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(onClick = {
@@ -160,7 +159,7 @@ fun SolicitudesPendientesScreen(viewModel: SolicitudesPendientesViewModel = view
             title = "Aprobar Reserva",
             message = "¿Estás seguro que deseas aprobar la reserva de ${solicitudSeleccionada?.espacioNombre}?",
             onConfirm = {
-                viewModel.actualizarEstado(solicitudSeleccionada!!.id, EstadoReserva.ACEPTADA)
+                viewModel.actualizarEstado(solicitudSeleccionada!!.id!!, "ACEPTADA")
                 mostrarDialogoAprobar = false
             },
             onDismiss = { mostrarDialogoAprobar = false }
@@ -239,8 +238,8 @@ fun SolicitudesPendientesScreen(viewModel: SolicitudesPendientesViewModel = view
                         errorJustificacion = true
                     } else {
                         viewModel.actualizarEstado(
-                            id = solicitudSeleccionada!!.id,
-                            nuevoEstado = EstadoReserva.RECHAZADA,
+                            id = solicitudSeleccionada!!.id!!,
+                            nuevoEstado = "RECHAZADA",
                             justificacion = justificacion,
                             archivoUri = archivoRechazoUri,
                             archivoNombre = archivoRechazoNombre

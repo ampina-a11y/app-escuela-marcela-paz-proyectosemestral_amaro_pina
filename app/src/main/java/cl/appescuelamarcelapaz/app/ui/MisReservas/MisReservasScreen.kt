@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.appescuelamarcelapaz.app.domain.model.EstadoReserva
 
 @Composable
 fun MisReservasScreen(viewModel: MisReservasViewModel = viewModel()) {
@@ -41,8 +40,8 @@ fun MisReservasScreen(viewModel: MisReservasViewModel = viewModel()) {
                             Text(
                                 text = "Estado: ${reserva.estado}",
                                 color = when (reserva.estado) {
-                                    EstadoReserva.ACEPTADA -> MaterialTheme.colorScheme.primary
-                                    EstadoReserva.RECHAZADA -> MaterialTheme.colorScheme.error
+                                    "ACEPTADA" -> MaterialTheme.colorScheme.primary
+                                    "RECHAZADA" -> MaterialTheme.colorScheme.error
                                     else -> MaterialTheme.colorScheme.secondary
                                 }
                             )

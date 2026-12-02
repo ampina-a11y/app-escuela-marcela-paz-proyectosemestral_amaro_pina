@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.appescuelamarcelapaz.app.data.local.UserPreferences
 import cl.appescuelamarcelapaz.app.data.repository.AuthRepository
@@ -54,6 +55,8 @@ fun HomeScreen(
         )
     )
 ) {
+    val mensajeFeriado by viewModel.mensajeFeriado.collectAsStateWithLifecycle()
+
     val tabs = if (rol == Rol.INSPECTORIA) {
         listOf(
             TabItem("Solicitudes", Icons.Default.List),
@@ -87,14 +90,14 @@ fun HomeScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (rol == Rol.INSPECTORIA) {
                 when (selectedIndex) {
-                    0 -> SolicitudesPendientesScreen() // <-- Conectado
+                    0 -> SolicitudesPendientesScreen()
                     1 -> PlaceholderContent("Gestión de Espacios (En desarrollo para EFT)")
                     2 -> PerfilContent(onLogoutClick = { viewModel.cerrarSesion(onLogout) })
                 }
             } else {
                 when (selectedIndex) {
-                    0 -> ContentSolicitanteCatalogo(onNavigateToReserva)
-                    1 -> MisReservasScreen() // <-- Conectado
+                    0 -> ContentSolicitanteCatalogo(onNavigateToReserva, mensajeFeriado)
+                    1 -> MisReservasScreen()
                     2 -> PerfilContent(onLogoutClick = { viewModel.cerrarSesion(onLogout) })
                 }
             }
@@ -121,12 +124,21 @@ private fun PerfilContent(onLogoutClick: () -> Unit) {
 }
 
 @Composable
-private fun ContentSolicitanteCatalogo(onNavigateToReserva: () -> Unit) {
+private fun ContentSolicitanteCatalogo(onNavigateToReserva: () -> Unit, mensajeFeriado: String?) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // Mostrar la API Externa aquí
+        Text(
+            text = mensajeFeriado ?: "Cargando información del día...",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
         Text("Catálogo de Espacios (Mock para MVP)")
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = onNavigateToReserva) {

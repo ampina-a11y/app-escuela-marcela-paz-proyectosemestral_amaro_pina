@@ -11,7 +11,7 @@ data class ReservaApi(
     @SerializedName("cursoGrupo") val cursoGrupo: String,
     @SerializedName("cantidadParticipantes") val cantidadParticipantes: Int,
     @SerializedName("observaciones") val observaciones: String?,
-    @SerializedName("fecha") val fecha: String, // formato YYYY-MM-DD
+    @SerializedName("fecha") val fecha: String,
     @SerializedName("horaInicio") val horaInicio: String,
     @SerializedName("horaFin") val horaFin: String,
     @SerializedName("estado") val estado: String,
@@ -25,4 +25,10 @@ data class EstadoUpdateRequest(
     @SerializedName("justificacionRechazo") val justificacionRechazo: String? = null,
     @SerializedName("archivoUri") val archivoUri: String? = null,
     @SerializedName("archivoNombre") val archivoNombre: String? = null
+)
+
+// Modelo para la API Externa (Feriados)
+data class FeriadoApi(
+    @SerializedName("date") val date: String,
+    @SerializedName("localName") val localName: String
 )

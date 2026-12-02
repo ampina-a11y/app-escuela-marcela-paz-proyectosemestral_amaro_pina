@@ -78,7 +78,7 @@ fun NuevaReservaScreen(
     var mostrarDatePicker by remember { mutableStateOf(false) }
     val calendario = Calendar.getInstance()
 
-    // Launcher para seleccionar archivo (SAF - no requiere permisos)
+    // Launcher para seleccionar archivo (SAF)
     val archivoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -110,7 +110,7 @@ fun NuevaReservaScreen(
             notificationHelper.crearCanalNotificacion()
             notificationHelper.mostrarNotificacion(
                 titulo = "Solicitud Enviada",
-                mensaje = "Tu reserva ha sido registrada. Esperando aprobación de Inspectoría."
+                mensaje = "Tu reserva ha sido registrada. Esperando aprobación."
             )
             onReservaCreada()
         }
@@ -238,11 +238,11 @@ fun NuevaReservaScreen(
             }
         }
 
-        // ===== NUEVO: SELECTOR DE ARCHIVO =====
+        // SELECTOR DE ARCHIVO
         Spacer(Modifier.height(8.dp))
 
         OutlinedButton(
-            onClick = { archivoLauncher.launch("*/*") }, // Cambia a "application/pdf" o "image/*" si quieres limitar
+            onClick = { archivoLauncher.launch("*/*") },
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(Icons.Default.AttachFile, contentDescription = null)
@@ -253,7 +253,6 @@ fun NuevaReservaScreen(
             )
         }
 
-        // Mostrar nombre del archivo seleccionado con animación
         AnimatedVisibility(
             visible = uiState.archivoNombre != null,
             enter = fadeIn() + slideInVertically(),
@@ -278,7 +277,6 @@ fun NuevaReservaScreen(
                 }
             }
         }
-        // ===== FIN SELECTOR DE ARCHIVO =====
 
         Spacer(Modifier.height(24.dp))
 
