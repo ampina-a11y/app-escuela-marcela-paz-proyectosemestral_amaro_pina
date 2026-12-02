@@ -26,7 +26,7 @@ Este proyecto soluciona la problemática mediante una arquitectura Full-Stack di
 
 ### Backend (Microservicio)
 - **Framework:** Spring Boot 3
-- **Lenguaje:** Java 17
+- **Lenguaje:** Java 21
 - **Base de Datos:** H2 (en memoria, con Spring Data JPA).
 - **Endpoints:** API RESTful para operaciones CRUD de reservas.
 
