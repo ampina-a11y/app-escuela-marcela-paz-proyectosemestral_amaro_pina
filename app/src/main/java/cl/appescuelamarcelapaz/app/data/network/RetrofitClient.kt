@@ -5,7 +5,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
     // 10.0.2.2 es el localhost de tu PC visto desde el emulador
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+    private const val BASE_URL = "https://escuela-marcela-paz-backend.onrender.com"
     private const val EXTERNAL_URL = "https://date.nager.at/"
 
     val reservaApi: ReservaApiService by lazy {
