@@ -1,97 +1,59 @@
-# App Escuela Escritora Marcela Paz - Proyecto Semestral
+# ReservaEscolar MP - App Escuela Marcela Paz
 
-Aplicación móvil Android nativa desarrollada en **Kotlin + Jetpack Compose** junto a un **Microservicio Backend en Spring Boot**, para la gestión y reserva de espacios escolares de la Escuela Escritora Marcela Paz (San Bernardo).
+Aplicación móvil Android nativa (Kotlin + Jetpack Compose) con backend en Spring Boot (Render) y base de datos PostgreSQL (Neon), para la gestión de reservas de espacios escolares en la Escuela Escritora Marcela Paz (San Bernardo).
 
 ## 👥 Integrantes
-- [Nombre completo de Integrante 1 - Amaro Piña]
+- Amaro Piña
 
-## 📖 Contexto del Proyecto
-La escuela cuenta con múltiples espacios compartidos (laboratorios, biblioteca, salas de innovación, etc.) que actualmente se reservan de forma verbal, generando duplicidad de reservas y falta de trazabilidad. 
+## ✨ Funcionalidades Implementadas
+- Login con validación desacoplada y selección de rol (Solicitante / Inspectoría).
+- Persistencia local de sesión con DataStore Preferences.
+- Navegación dinámica por rol con BottomNavigationBar.
+- Formulario de reserva validado (anticipación mínima de 1 día hábil, choque de horarios, formato HH:mm).
+- Selector de fecha nativo (DatePickerDialog).
+- Selector de archivos del sistema (SAF) para adjuntar documentos de respaldo.
+- Notificaciones locales al registrar una reserva.
+- Panel de Inspectoría para aprobar o rechazar reservas con justificación escrita y adjunto de archivo.
+- Consumo de API externa (Nager.Date) para consultar feriados en Chile.
+- Animaciones funcionales (transiciones fade y AnimatedVisibility en errores).
+- Pruebas unitarias con JUnit y MockK.
 
-Este proyecto soluciona la problemática mediante una arquitectura Full-Stack dividida en dos perfiles:
-- **Solicitante (Docentes, UTP, PIE):** Consulta disponibilidad, solicita reservas adjuntando documentos de respaldo y revisa su historial.
-- **Inspectoría (Administrador):** Revisa, aprueba o rechaza solicitudes (exigiendo justificación escrita y permitiendo adjuntar archivos).
+## 🔗 Endpoints Usados
+### Propios (Backend Spring Boot en Render)
+- `GET /api/reservas` — Listar todas las reservas.
+- `POST /api/reservas` — Crear una nueva reserva.
+- `PUT /api/reservas/{id}/estado` — Aprobar o rechazar una reserva (body: `{ "estado": "ACEPTADA|RECHAZADA", "justificacionRechazo": "...", "archivoUri": "...", "archivoNombre": "..." }`).
+- Base URL: `https://[tu-backend].onrender.com/`
 
-## 🛠️ Tecnologías y Arquitectura
+### Externo
+- `GET https://date.nager.at/api/v3/PublicHolidays/2024/CL` — Feriados en Chile (Nager.Date).
 
-### Frontend (App Android)
-- **Lenguaje:** Kotlin
-- **UI:** Jetpack Compose (Material Design 3)
-- **Arquitectura:** MVVM (Model-View-ViewModel) + Clean Architecture (capas de datos, dominio y presentación).
-- **Navegación:** Navigation Compose.
-- **Persistencia Local:** DataStore Preferences (para mantener la sesión activa).
-- **Consumo de APIs:** Retrofit 2 + Gson.
-- **Asincronía:** Corrutinas y StateFlow.
-- **Pruebas Unitarias:** JUnit 4, MockK y Coroutines Test.
+## 🚀 Instrucciones para Ejecutar
+### 1. Backend (Spring Boot)
+- Repositorio: https://github.com/ampina-a11y/escuela-marcela-paz-backend
+- El backend está desplegado en Render y conectado a PostgreSQL en Neon. Las variables de entorno (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`) están configuradas en Render.
+- Para correr localmente: `mvn spring-boot:run` (requiere configurar las variables de entorno de Neon).
 
-### Backend (Microservicio)
-- **Framework:** Spring Boot 3
-- **Lenguaje:** Java 21
-- **Base de Datos:** H2 (en memoria, con Spring Data JPA).
-- **Endpoints:** API RESTful para operaciones CRUD de reservas.
+### 2. App Android
+- Abrir el proyecto en Android Studio.
+- Sincronizar Gradle.
+- Ejecutar en emulador (API 24+) o dispositivo físico.
+- La URL base de Retrofit apunta a Render (`(https://escuela-marcela-paz-backend.onrender.com/)`).
 
-### APIs Externas
-- **Nager.Date:** Consumo de API pública para consultar los días feriados en Chile y mostrarlos dinámicamente en la pantalla de inicio.
+### 3. Pruebas Unitarias
+- En Android Studio: clic derecho en `app/src/test` > `Run 'Tests in...'`.
 
-## ✨ Funcionalidades Implementadas (EFT)
-- **Autenticación y Roles:** Login validado que redirige a vistas distintas según el perfil (Inspectoría o Solicitante).
-- **Persistencia de Sesión:** Uso de DataStore para mantener al usuario logueado.
-- **Formulario de Reserva Validado:** 
-  - Validaciones desacopladas (lógica en ViewModel).
-  - Anticipación mínima de 1 día hábil y validación de choque de horarios.
-  - Selector de fecha nativo (`DatePickerDialog`).
-- **Recursos Nativos:** 
-  - Notificaciones locales al registrar una reserva.
-  - Selector de archivos del sistema (SAF) para adjuntar documentos a la reserva o al rechazo.
-- **Integración Full-Stack:** La app envía y recibe datos en tiempo real del backend Spring Boot (operaciones CRUD).
-- **Consumo de API Externa:** Visualización del feriado actual en la pantalla de inicio.
-- **Animaciones:** Transiciones fluidas entre pantallas y retroalimentación visual (`AnimatedVisibility`) en errores de formularios.
-- **Pruebas Unitarias:** Cobertura de lógica de negocio y ViewModels (superior al 80% de la lógica principal).
+## 📦 APK Firmado y Keystore
+- **APK firmado:** `[app/app-release.apk]`
+- **Keystore (.jks):** `[/keystore.jks]`
+- **Configuración de firma:** en `app/build.gradle.kts` (sección `signingConfigs`).
 
-## 🚀 Pasos para Ejecutar el Proyecto
+## 📁 Código Fuente
+- **App móvil:** este repositorio.
+- **Microservicio backend:** (https://github.com/ampina-a11y/escuela-marcela-paz-backend)
 
-### 1. Levantar el Backend (Spring Boot)
-1. Abre la carpeta del backend en **IntelliJ IDEA**.
-2. Espera a que Maven descargue las dependencias.
-3. Ejecuta la clase principal `BackendReservasApplication.java`.
-4. El servidor estará corriendo en `http://localhost:8080`. Puedes verificar ingresando a `http://localhost:8080/api/reservas` en tu navegador.
-
-### 2. Ejecutar la App Android
-1. Abre el proyecto Android en **Android Studio**.
-2. Sincroniza Gradle (Sync Now).
-3. Enciende un emulador de Android (API 24 o superior) o conecta un dispositivo físico por USB.
-4. Presiona **Run (▶)**.
-
-*Nota: La app apunta a `http://10.0.2.2:8080/`, que es la IP especial para que el emulador acceda al `localhost` de tu PC.*
-
-## 🧪 Ejecutar las Pruebas Unitarias
-1. Abre el proyecto en Android Studio.
-2. En el panel izquierdo, cambia la vista de "Android" a "Project".
-3. Navega a `app/src/test/java/...`.
-4. Haz clic derecho sobre la carpeta `test` y selecciona **Run 'Tests in...'**.
-5. Podrás ver el reporte de los tests pasados (en verde) en la consola inferior.
-
-## 📦 APK Firmado (Release)
-El archivo APK firmado se encuentra en la carpeta `/release` o adjunto a la entrega del proyecto. 
-*Para generar uno nuevo: Build > Generate Signed Bundle/APK > APK > release.*
-
-## 📁 Estructura del Proyecto (Frontend)
-
-```text
-app/src/main/java/cl/appescuelamarcelapaz/app/
-├── data/
-│   ├── local/          # DataStore y NotificationHelper
-│   ├── network/        # Retrofit (API propia y externa)
-│   └── repository/     # Auth, Reserva y Feriado
-├── domain/
-│   ├── model/          # Modelos (Rol, Reserva, Espacio)
-│   └── validation/     # ReservaValidator (Lógica pura)
-├── ui/
-│   ├── components/     # Componentes UI
-│   ├── home/           # Pantalla principal
-│   ├── inspectoria/    # Vistas y lógica del administrador
-│   ├── login/          # Autenticación
-│   ├── misreservas/    # Historial del solicitante
-│   ├── reserva/        # Formulario de nueva reserva
-│   └── theme/          # Colores y tipografía
-└── navigation/         # AppNavigation (rutas)
+## 🤝 Evidencia de Trabajo Colaborativo
+- **GitHub App:** [Link commits]
+- **GitHub Backend:** [Link commits]
+- **Trello:** [Link al tablero]
+- **Commits por integrante:** [Breve resumen de quién hizo qué].
