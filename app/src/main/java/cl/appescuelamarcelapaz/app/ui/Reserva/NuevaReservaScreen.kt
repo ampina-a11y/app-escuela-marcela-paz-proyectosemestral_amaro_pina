@@ -11,7 +11,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -110,7 +113,7 @@ fun NuevaReservaScreen(
             notificationHelper.crearCanalNotificacion()
             notificationHelper.mostrarNotificacion(
                 titulo = "Solicitud Enviada",
-                mensaje = "Tu reserva ha sido registrada. Esperando aprobación."
+                mensaje = "Tu reserva ha sido registrada. Esperando aprobación de Inspectoría."
             )
             onReservaCreada()
         }
@@ -187,26 +190,45 @@ fun NuevaReservaScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        OutlinedTextField(
-            value = uiState.fecha,
-            onValueChange = { },
-            readOnly = true,
-            label = { Text("Fecha (Seleccionar)") },
-            leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
-            isError = uiState.fechaError != null,
-            supportingText = {
-                AnimatedVisibility(
-                    visible = uiState.fechaError != null,
-                    enter = fadeIn() + slideInVertically(),
-                    exit = fadeOut() + slideOutVertically()
-                ) {
-                    Text(uiState.fechaError ?: "", color = MaterialTheme.colorScheme.error)
-                }
-            },
+        // CAMPO DE FECHA CORREGIDO (con Box clickeable y TextField deshabilitado)
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { mostrarDatePicker = true }
-        )
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) {
+                    mostrarDatePicker = true
+                }
+        ) {
+            OutlinedTextField(
+                value = uiState.fecha,
+                onValueChange = { },
+                readOnly = true,
+                enabled = false,
+                label = { Text("Fecha (Seleccionar)") },
+                leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                isError = uiState.fechaError != null,
+                supportingText = {
+                    if (uiState.fechaError != null) {
+                        Text(
+                            text = uiState.fechaError ?: "",
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                    disabledBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorBorderColor = MaterialTheme.colorScheme.error,
+                    errorLabelColor = MaterialTheme.colorScheme.error,
+                    errorLeadingIconColor = MaterialTheme.colorScheme.error
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
         Spacer(Modifier.height(8.dp))
 
